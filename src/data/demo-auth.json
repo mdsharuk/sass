@@ -1,0 +1,76 @@
+{
+  "users": {
+    "admin@local": {
+      "password": "password",
+      "id": "usr_admin",
+      "name": "Admin User",
+      "email": "admin@local",
+      "accessToken": "admin-access-token",
+      "refreshToken": "admin-refresh-token",
+      "permissions": [
+        "view_dashboard",
+        "view_users",
+        "create_user",
+        "assign_menu_permissions",
+        "view_menus"
+      ],
+      "menus": [
+        {
+          "moduleId": "m_dashboard",
+          "moduleName": "Main",
+          "moduleDescription": "Main module",
+          "menuTree": [
+            {
+              "id": "m1",
+              "title": "Dashboard",
+              "url": "/dashboard",
+              "order": 1,
+              "isVisible": true,
+              "parentId": null,
+              "children": [],
+              "permissions": ["view_dashboard"]
+            },
+            {
+              "id": "m2",
+              "title": "Users",
+              "url": "/users",
+              "order": 2,
+              "isVisible": true,
+              "parentId": null,
+              "children": [],
+              "permissions": ["view_users"]
+            }
+          ]
+        }
+      ]
+    },
+    "user@local": {
+      "password": "password",
+      "id": "usr_user",
+      "name": "Regular User",
+      "email": "user@local",
+      "accessToken": "user-access-token",
+      "refreshToken": "user-refresh-token",
+      "permissions": ["view_dashboard"],
+      "menus": [
+        {
+          "moduleId": "m_dashboard",
+          "moduleName": "Main",
+          "moduleDescription": "Main module",
+          "menuTree": [
+            {
+              "id": "m1",
+              "title": "Dashboard",
+              "url": "/dashboard",
+              "order": 1,
+              "isVisible": true,
+              "parentId": null,
+              "children": [],
+              "permissions": ["view_dashboard"]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

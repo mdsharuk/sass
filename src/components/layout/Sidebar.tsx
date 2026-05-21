@@ -1,0 +1,165 @@
+"use client";
+
+import Link from "next/link";
+import React, { useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/store";
+import { ChevronDown, ChevronRight, Circle, LayoutGrid } from "lucide-react";
+
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+type MenuItem = {
+  id: string;
+  title: string;
+  url?: string;
+  isVisible?: boolean;
+  parentId?: string | null;
+  children?: MenuItem[];
+};
+
+export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
+  const pathname = usePathname();
+  const modules = useSelector((s: RootState) => s.nav.modules);
+
+  const [expandedMenus, setExpandedMenus] = useState<string[]>([]);
+
+  const toggleMenu = (menuId: string) => {
+    setExpandedMenus((prev) =>
+      prev.includes(menuId)
+        ? prev.filter((id) => id !== menuId)
+        : [...prev, menuId],
+    );
+  };
+
+  const isActive = (url?: string) => {
+    if (!url) return false;
+    return pathname === url || pathname.startsWith(`${url}/`);
+  };
+
+  const buildMenuTree = (items: MenuItem[]) => {
+    const visibleItems = items.filter((item) => item.isVisible !== false);
+
+    const map = new Map<string, MenuItem>();
+    const roots: MenuItem[] = [];
+
+    visibleItems.forEach((item) => {
+      map.set(item.id, { ...item, children: [] });
+    });
+
+    visibleItems.forEach((item) => {
+      const menuItem = map.get(item.id);
+      if (!menuItem) return;
+
+      if (item.parentId && map.has(item.parentId)) {
+        map.get(item.parentId)?.children?.push(menuItem);
+      } else {
+        roots.push(menuItem);
+      }
+    });
+
+    return roots;
+  };
+
+  const menuItems = useMemo(() => {
+    return modules.flatMap((mod) => buildMenuTree(mod.menuTree || []));
+  }, [modules]);
+
+  const renderMenuItem = (item: MenuItem, level = 0) => {
+    const hasChildren = !!item.children?.length;
+    const active = isActive(item.url);
+    const expanded = expandedMenus.includes(item.id);
+
+    const itemClass = active
+      ? "bg-[#F3EEFF] text-[#6D28D9] font-semibold"
+      : "text-slate-600 hover:bg-slate-50 hover:text-[#6D28D9]";
+
+    if (hasChildren) {
+      return (
+        <div key={item.id}>
+          <button
+            onClick={() => toggleMenu(item.id)}
+            className={`group flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-all duration-200 ${itemClass}`}
+            style={{ paddingLeft: `${level * 14 + 12}px` }}
+          >
+            {level === 0 ? (
+              <LayoutGrid size={16} className="shrink-0 text-current" />
+            ) : (
+              <Circle size={7} className="shrink-0 text-current" />
+            )}
+
+            <span className="flex-1 truncate text-left">{item.title}</span>
+
+            {expanded ? (
+              <ChevronDown size={15} className="shrink-0 text-current" />
+            ) : (
+              <ChevronRight size={15} className="shrink-0 text-current" />
+            )}
+          </button>
+
+          {expanded && (
+            <div className="mt-1 space-y-1">
+              {item.children?.map((child) => renderMenuItem(child, level + 1))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <Link
+        key={item.id}
+        href={item.url || "#"}
+        onClick={onClose}
+        className={`group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-all duration-200 ${itemClass}`}
+        style={{ paddingLeft: `${level * 14 + 12}px` }}
+      >
+        {level === 0 ? (
+          <LayoutGrid size={16} className="shrink-0 text-current" />
+        ) : (
+          <span
+            className={`h-[3px] w-[10px] shrink-0 rounded-full ${
+              active ? "bg-[#6D28D9]" : "bg-slate-300 group-hover:bg-[#6D28D9]"
+            }`}
+          />
+        )}
+
+        <span className="truncate">{item.title}</span>
+      </Link>
+    );
+  };
+
+  return (
+    <>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          onClick={onClose}
+        />
+      )}
+
+      <aside
+        className={`fixed left-0 top-16 z-40 h-[calc(100vh-4rem)] w-64 overflow-y-auto border-r border-slate-100 bg-white transition-transform duration-300 lg:relative lg:top-0 lg:h-screen ${
+          !isOpen ? "-translate-x-full lg:translate-x-0" : ""
+        }`}
+      >
+        <nav className="px-4 py-6">
+          <div className="space-y-1">
+            {menuItems.length > 0 ? (
+              menuItems.map((item) => renderMenuItem(item))
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-sm text-slate-400">
+                No menu found
+              </div>
+            )}
+          </div>
+        </nav>
+      </aside>
+    </>
+  );
+}
+
+export default Sidebar;
