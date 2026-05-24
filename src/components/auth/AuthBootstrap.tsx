@@ -11,7 +11,8 @@ import {
   setStatus,
   setAccessToken,
 } from "@/store/auth.slice";
-import { setModules } from "@/store/nav.slice";
+import { clearNav, setModules } from "@/store/nav.slice";
+import { AppLoader } from "@/components/ui/AppLoader";
 
 interface Props {
   children: React.ReactNode;
@@ -23,15 +24,6 @@ export function AuthBootstrap({ children }: Props) {
   const status = useSelector((s: RootState) => s.auth.status);
   const initialized = useRef(false);
 
-  const readCookie = (name: string) => {
-    if (typeof document === "undefined") return null;
-    const value = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith(`${name}=`))
-      ?.split("=")[1];
-    return value ? decodeURIComponent(value) : null;
-  };
-
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
@@ -39,17 +31,11 @@ export function AuthBootstrap({ children }: Props) {
     async function bootstrap() {
       dispatch(setStatus("loading"));
       try {
-        const cookieToken = readCookie("accessToken");
-        if (cookieToken) {
-          dispatch(setAccessToken(cookieToken));
-        }
-
         try {
           await authApi.validate();
         } catch {
-          await authApi.refresh();
-          const refreshedToken = readCookie("accessToken");
-          if (refreshedToken) dispatch(setAccessToken(refreshedToken));
+          const { data } = await authApi.refresh();
+          dispatch(setAccessToken(data.accessToken));
           await authApi.validate();
         }
 
@@ -57,15 +43,11 @@ export function AuthBootstrap({ children }: Props) {
         const { data: modules } = await authApi.permittedMenus({
           location: ["SIDEBAR"],
         });
-        dispatch(
-          setAuth({
-            user: profile,
-            accessToken: readCookie("accessToken") ?? cookieToken ?? undefined,
-          }),
-        );
+        dispatch(setAuth({ user: profile }));
         dispatch(setModules(modules));
       } catch (err) {
         dispatch(clearAuth());
+        dispatch(clearNav());
         router.replace("/login");
       }
     }
@@ -74,11 +56,7 @@ export function AuthBootstrap({ children }: Props) {
   }, [dispatch, router]);
 
   if (status === "idle" || status === "loading") {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin h-8 w-8 border-4 border-blue-600 rounded-full border-t-transparent" />
-      </div>
-    );
+    return <AppLoader fullScreen label="Preparing your workspace" />;
   }
 
   return <>{children}</>;

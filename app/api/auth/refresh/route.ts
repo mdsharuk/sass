@@ -9,9 +9,10 @@ export async function POST(req: NextRequest) {
   if (user) {
     const res = NextResponse.json({ accessToken: user.accessToken });
     res.cookies.set("accessToken", user.accessToken, {
-      httpOnly: false,
+      httpOnly: true,
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
+      sameSite: "lax",
     });
     return res;
   }

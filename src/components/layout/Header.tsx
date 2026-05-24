@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { authApi } from "@/lib/api/auth.api";
 import { useDispatch, useSelector } from "react-redux";
 import { clearAuth } from "@/store/auth.slice";
+import { clearNav } from "@/store/nav.slice";
 import type { RootState } from "@/store";
 import {
   Menu,
@@ -33,10 +34,12 @@ export function Header({ onMenuToggle, isMobileMenuOpen }: HeaderProps) {
     try {
       await authApi.logout();
       dispatch(clearAuth());
+      dispatch(clearNav());
       router.replace("/login");
     } catch (error) {
       console.error("Logout failed:", error);
       dispatch(clearAuth());
+      dispatch(clearNav());
       router.replace("/login");
     }
   };

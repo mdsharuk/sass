@@ -1,0 +1,37 @@
+.m4-mobile-drawer-root {
+  .ant-drawer-mask {
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(2px);
+  }
+}
+
+.m4-mobile-drawer {
+  .ant-drawer-content {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+    overflow: hidden;
+  }
+
+  .ant-drawer-header {
+    border-bottom: 1px solid #eef2f7;
+  }
+
+  .ant-drawer-close {
+    color: #475569;
+
+    &:hover {
+      color: #0073ea;
+      background: #f1f5f9;
+    }
+  }
+
+  .ant-drawer-body {
+    background: #ffffff;
+  }
+}
+
+@media (min-width: 1024px) {
+  .m4-mobile-drawer-root {
+    display: none;
+  }
+}

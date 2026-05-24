@@ -17,14 +17,16 @@ export async function POST(req: NextRequest) {
       },
     });
     res.cookies.set("accessToken", u.accessToken, {
-      httpOnly: false,
+      httpOnly: true,
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
+      sameSite: "lax",
     });
     res.cookies.set("refreshToken", u.refreshToken, {
       httpOnly: true,
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
+      sameSite: "lax",
     });
     return res;
   }

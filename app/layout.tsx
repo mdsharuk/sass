@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import "antd/dist/reset.css";
 import "./globals.css";
+import "@/styles/components/loader.scss";
+import "@/styles/components/not-found.scss";
+import "@/styles/components/sidebar-drawer.scss";
 import Providers from "@/components/Providers";
 
 const geistSans = Geist({

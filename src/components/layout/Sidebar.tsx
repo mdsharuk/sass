@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
+import { Drawer } from "antd";
 import type { RootState } from "@/store";
 import { ChevronDown, ChevronRight, Circle, LayoutGrid } from "lucide-react";
 
@@ -132,32 +133,48 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
     );
   };
 
+  const menuContent = (
+    <nav className="px-4 py-6">
+      <div className="space-y-1">
+        {menuItems.length > 0 ? (
+          menuItems.map((item) => renderMenuItem(item))
+        ) : (
+          <div className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-sm text-slate-400">
+            No menu found
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+
   return (
     <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
-          onClick={onClose}
-        />
-      )}
-
-      <aside
-        className={`fixed left-0 top-16 z-40 h-[calc(100vh-4rem)] w-64 overflow-y-auto border-r border-slate-100 bg-white transition-transform duration-300 lg:relative lg:top-0 lg:h-screen ${
-          !isOpen ? "-translate-x-full lg:translate-x-0" : ""
-        }`}
-      >
-        <nav className="px-4 py-6">
-          <div className="space-y-1">
-            {menuItems.length > 0 ? (
-              menuItems.map((item) => renderMenuItem(item))
-            ) : (
-              <div className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-sm text-slate-400">
-                No menu found
-              </div>
-            )}
-          </div>
-        </nav>
+      <aside className="hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-100 bg-white lg:block">
+        {menuContent}
       </aside>
+
+      <Drawer
+        title={
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0073ea] text-sm font-bold text-white">
+              M4
+            </div>
+            <span className="text-base font-bold text-slate-900">m4yours</span>
+          </div>
+        }
+        placement="left"
+        open={isOpen}
+        onClose={onClose}
+        width={288}
+        className="m4-mobile-drawer"
+        rootClassName="m4-mobile-drawer-root"
+        styles={{
+          body: { padding: 0 },
+          header: { padding: "16px 18px" },
+        }}
+      >
+        {menuContent}
+      </Drawer>
     </>
   );
 }

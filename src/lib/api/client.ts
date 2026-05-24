@@ -1,5 +1,7 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from "axios";
 import { store } from "@/store";
+import { clearAuth, setAccessToken } from "@/store/auth.slice";
+import { clearNav } from "@/store/nav.slice";
 
 let isRefreshing = false;
 let failedQueue: Array<{
@@ -49,16 +51,14 @@ apiClient.interceptors.response.use(
             baseURL: process.env.NEXT_PUBLIC_API_URL ?? "",
           },
         );
-        store.dispatch({
-          type: "auth/setAccessToken",
-          payload: data.accessToken,
-        });
+        store.dispatch(setAccessToken(data.accessToken));
         processQueue(null, data.accessToken);
         original.headers.Authorization = `Bearer ${data.accessToken}`;
         return apiClient(original);
       } catch (refreshError) {
         processQueue(refreshError as Error, null);
-        store.dispatch({ type: "auth/clearAuth" });
+        store.dispatch(clearAuth());
+        store.dispatch(clearNav());
         if (typeof window !== "undefined") window.location.href = "/login";
         return Promise.reject(refreshError);
       } finally {
