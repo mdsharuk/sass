@@ -1828,6 +1828,33 @@ export const roleMenus: Record<RoleKey, SidebarMenu[]> = {
 
 import { MenuModule, MenuItem } from "@/types/menu.types";
 
+function getSubMenuIcon(title: string, parentIcon: string): string {
+  const t = title.toLowerCase();
+
+  if (/(add|create|new|book|upload|import|assign|forward|generate)/.test(t))
+    return "Plus";
+  if (/(report|analytics|summary|performance|roi|growth|usage)/.test(t))
+    return "BarChart3";
+  if (/(setting|config|policy|restriction|gateway|api|key)/.test(t))
+    return "Settings";
+  if (/(user|users|profile|role|permission|admin|agent|student)/.test(t))
+    return "Users";
+  if (/(payment|invoice|billing|receipt|refund|commission|tax|due)/.test(t))
+    return "WalletCards";
+  if (/(ticket|support|request|help)/.test(t)) return "LifeBuoy";
+  if (/(document|file|application|offer|checklist|log)/.test(t))
+    return "FileText";
+  if (/(visa|admission|university|course|country)/.test(t))
+    return "GraduationCap";
+  if (/(task|follow-up|todo|pending|overdue|schedule|calendar)/.test(t))
+    return "ListTodo";
+  if (/(notification|announcement|message|whatsapp|sms|email)/.test(t))
+    return "Bell";
+  if (/(security|two-factor|backup|audit)/.test(t)) return "ShieldCheck";
+
+  return parentIcon;
+}
+
 export function getMenuForRole(role: RoleKey): MenuModule[] {
   const menus = roleMenus[role] || [];
 
@@ -1846,6 +1873,7 @@ export function getMenuForRole(role: RoleKey): MenuModule[] {
         id: `${parentId}_c_${cIndex}`,
         title: child,
         url: `/${menu.title.toLowerCase().replace(/\s+/g, "-")}/${child.toLowerCase().replace(/\s+/g, "-")}`,
+        icon: getSubMenuIcon(child, menu.icon),
         order: cIndex + 1,
         isVisible: true,
         parentId: parentId,

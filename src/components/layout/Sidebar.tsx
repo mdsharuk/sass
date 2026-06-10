@@ -6,7 +6,13 @@ import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { Drawer } from "antd";
 import type { RootState } from "@/store";
-import { ChevronDown, ChevronRight, Circle, LayoutGrid } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Circle,
+  type LucideIcon,
+} from "lucide-react";
+import * as LucideIcons from "lucide-react";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -17,6 +23,7 @@ type MenuItem = {
   id: string;
   title: string;
   url?: string;
+  icon?: string;
   isVisible?: boolean;
   parentId?: string | null;
   children?: MenuItem[];
@@ -25,6 +32,16 @@ type MenuItem = {
 export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const pathname = usePathname();
   const modules = useSelector((s: RootState) => s.nav.modules);
+  const hiddenRootMenus = new Set(["profile", "profile settings"]);
+  const menuTextStyle = {
+    fontFamily:
+      'Figtree, Roboto, "Noto Sans Hebrew", "Noto Kufi Arabic", "Noto Sans JP", sans-serif',
+    fontSize: "14px",
+    lineHeight: "20px",
+    fontWeight: 400,
+    letterSpacing: "normal",
+    color: "#333333",
+  } as const;
 
   const [expandedMenus, setExpandedMenus] = useState<string[]>([]);
 
@@ -43,6 +60,20 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 
   const buildMenuTree = (items: MenuItem[]) => {
     const visibleItems = items.filter((item) => item.isVisible !== false);
+    const hasFlatStructure = visibleItems.some((item) => !!item.parentId);
+
+    const normalizeNested = (nodes: MenuItem[]): MenuItem[] => {
+      return nodes
+        .filter((node) => node.isVisible !== false)
+        .map((node) => ({
+          ...node,
+          children: normalizeNested(node.children || []),
+        }));
+    };
+
+    if (!hasFlatStructure) {
+      return normalizeNested(visibleItems);
+    }
 
     const map = new Map<string, MenuItem>();
     const roots: MenuItem[] = [];
@@ -66,17 +97,26 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   };
 
   const menuItems = useMemo(() => {
-    return modules.flatMap((mod) => buildMenuTree(mod.menuTree || []));
+    return modules
+      .flatMap((mod) => buildMenuTree(mod.menuTree || []))
+      .filter((item) => !hiddenRootMenus.has(item.title.trim().toLowerCase()));
   }, [modules]);
+
+  const resolveIcon = (iconName?: string): LucideIcon => {
+    const icon = iconName
+      ? (LucideIcons[iconName as keyof typeof LucideIcons] as LucideIcon)
+      : undefined;
+
+    return icon || Circle;
+  };
 
   const renderMenuItem = (item: MenuItem, level = 0) => {
     const hasChildren = !!item.children?.length;
     const active = isActive(item.url);
     const expanded = expandedMenus.includes(item.id);
+    const Icon = resolveIcon(item.icon);
 
-    const itemClass = active
-      ? "bg-[#F3EEFF] text-[#6D28D9] font-semibold"
-      : "text-slate-600 hover:bg-slate-50 hover:text-[#6D28D9]";
+    const itemClass = active ? "bg-[#F3EEFF] font-normal" : "hover:bg-slate-50";
 
     if (hasChildren) {
       return (
@@ -86,13 +126,14 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
             className={`group flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-all duration-200 ${itemClass}`}
             style={{ paddingLeft: `${level * 14 + 12}px` }}
           >
-            {level === 0 ? (
-              <LayoutGrid size={16} className="shrink-0 text-current" />
-            ) : (
-              <Circle size={7} className="shrink-0 text-current" />
-            )}
+            <Icon
+              size={level === 0 ? 16 : 14}
+              className="shrink-0 text-[#333333]"
+            />
 
-            <span className="flex-1 truncate text-left">{item.title}</span>
+            <span className="flex-1 truncate text-left" style={menuTextStyle}>
+              {item.title}
+            </span>
 
             {expanded ? (
               <ChevronDown size={15} className="shrink-0 text-current" />
@@ -118,17 +159,14 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         className={`group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-all duration-200 ${itemClass}`}
         style={{ paddingLeft: `${level * 14 + 12}px` }}
       >
-        {level === 0 ? (
-          <LayoutGrid size={16} className="shrink-0 text-current" />
-        ) : (
-          <span
-            className={`h-[3px] w-[10px] shrink-0 rounded-full ${
-              active ? "bg-[#6D28D9]" : "bg-slate-300 group-hover:bg-[#6D28D9]"
-            }`}
-          />
-        )}
+        <Icon
+          size={level === 0 ? 16 : 14}
+          className="shrink-0 text-[#333333]"
+        />
 
-        <span className="truncate">{item.title}</span>
+        <span className="truncate" style={menuTextStyle}>
+          {item.title}
+        </span>
       </Link>
     );
   };
@@ -149,7 +187,7 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 
   return (
     <>
-      <aside className="hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-100 bg-white lg:block">
+      <aside className="hidden h-screen  shrink-0 overflow-y-auto border-r border-slate-100 bg-white lg:block">
         {menuContent}
       </aside>
 
