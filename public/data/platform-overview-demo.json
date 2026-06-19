@@ -1,0 +1,223 @@
+{
+  "summary": {
+    "totalCompanies": 120,
+    "activeCompanies": 86,
+    "trialCompanies": 14,
+    "suspendedCompanies": 5,
+    "expiredCompanies": 9,
+    "monthlyRecurringRevenue": 450000,
+    "totalRevenue": 3200000,
+    "pendingPayments": 180000,
+    "activeUsers": 960,
+    "totalBranches": 240,
+    "storageUsedGB": 380,
+    "openSupportTickets": 18
+  },
+  "companyStatus": [
+    { "status": "Active", "count": 86 },
+    { "status": "Trial", "count": 14 },
+    { "status": "Suspended", "count": 5 },
+    { "status": "Expired", "count": 9 },
+    { "status": "Cancelled", "count": 6 }
+  ],
+  "revenueTrend": [
+    {
+      "month": "Jan",
+      "revenue": 280000,
+      "paid": 250000,
+      "pending": 30000,
+      "failed": 10000
+    },
+    {
+      "month": "Feb",
+      "revenue": 320000,
+      "paid": 295000,
+      "pending": 25000,
+      "failed": 8000
+    },
+    {
+      "month": "Mar",
+      "revenue": 360000,
+      "paid": 330000,
+      "pending": 28000,
+      "failed": 12000
+    },
+    {
+      "month": "Apr",
+      "revenue": 340000,
+      "paid": 315000,
+      "pending": 20000,
+      "failed": 9000
+    },
+    {
+      "month": "May",
+      "revenue": 410000,
+      "paid": 375000,
+      "pending": 28000,
+      "failed": 11000
+    },
+    {
+      "month": "Jun",
+      "revenue": 450000,
+      "paid": 420000,
+      "pending": 25000,
+      "failed": 7000
+    }
+  ],
+  "planDistribution": [
+    { "plan": "Starter", "companies": 35 },
+    { "plan": "Professional", "companies": 48 },
+    { "plan": "Business", "companies": 27 },
+    { "plan": "Enterprise", "companies": 10 }
+  ],
+  "recentCompanies": [
+    {
+      "id": 1,
+      "companyName": "ABC Education Consultancy",
+      "plan": "Professional",
+      "status": "Active",
+      "users": 18,
+      "branches": 3,
+      "subscriptionEndDate": "2026-12-31",
+      "paymentStatus": "Paid"
+    },
+    {
+      "id": 2,
+      "companyName": "North Star Learning Center",
+      "plan": "Business",
+      "status": "Trial",
+      "users": 8,
+      "branches": 2,
+      "subscriptionEndDate": "2026-07-28",
+      "paymentStatus": "Pending Payment"
+    },
+    {
+      "id": 3,
+      "companyName": "Bright Future Academy Group",
+      "plan": "Enterprise",
+      "status": "Active",
+      "users": 34,
+      "branches": 6,
+      "subscriptionEndDate": "2027-02-15",
+      "paymentStatus": "Paid"
+    },
+    {
+      "id": 4,
+      "companyName": "Metro Skills Institute",
+      "plan": "Starter",
+      "status": "Suspended",
+      "users": 4,
+      "branches": 1,
+      "subscriptionEndDate": "2026-06-18",
+      "paymentStatus": "Overdue"
+    },
+    {
+      "id": 5,
+      "companyName": "Summit Career Hub",
+      "plan": "Professional",
+      "status": "Expired",
+      "users": 12,
+      "branches": 2,
+      "subscriptionEndDate": "2026-05-31",
+      "paymentStatus": "Failed"
+    }
+  ],
+  "alerts": [
+    {
+      "id": 1,
+      "type": "payment_overdue",
+      "title": "Payment overdue",
+      "message": "3 companies have overdue subscription payments.",
+      "severity": "high"
+    },
+    {
+      "id": 2,
+      "type": "trial_expiring",
+      "title": "Trials expiring soon",
+      "message": "7 trial companies will expire in the next 5 days.",
+      "severity": "medium"
+    },
+    {
+      "id": 3,
+      "type": "storage_limit",
+      "title": "Storage nearing limit",
+      "message": "Platform storage has reached 84% of the allocated quota.",
+      "severity": "medium"
+    },
+    {
+      "id": 4,
+      "type": "support_tickets",
+      "title": "Urgent support tickets",
+      "message": "4 open tickets are marked as urgent and need immediate review.",
+      "severity": "high"
+    }
+  ],
+  "systemHealth": {
+    "server": "Operational",
+    "database": "Operational",
+    "storage": "Warning",
+    "emailGateway": "Operational",
+    "smsGateway": "Operational",
+    "whatsappGateway": "Inactive",
+    "paymentGateway": "Operational",
+    "lastBackup": "2026-06-11 02:00 AM"
+  },
+  "usageMetrics": [
+    {
+      "id": "users",
+      "label": "Users",
+      "value": 960,
+      "limit": 1200,
+      "unit": "users",
+      "helperText": "Across all active and trial companies."
+    },
+    {
+      "id": "branches",
+      "label": "Branches",
+      "value": 240,
+      "limit": 300,
+      "unit": "branches",
+      "helperText": "Total branch records in the platform."
+    },
+    {
+      "id": "leads",
+      "label": "Leads",
+      "value": 15800,
+      "limit": 20000,
+      "unit": "leads",
+      "helperText": "CRM lead records stored by companies."
+    },
+    {
+      "id": "students",
+      "label": "Students",
+      "value": 22400,
+      "limit": 30000,
+      "unit": "students",
+      "helperText": "Student profiles created across tenants."
+    },
+    {
+      "id": "applications",
+      "label": "Applications",
+      "value": 8450,
+      "limit": 12000,
+      "unit": "applications",
+      "helperText": "Submitted application records and workflows."
+    },
+    {
+      "id": "storage",
+      "label": "Storage",
+      "value": 380,
+      "limit": 450,
+      "unit": "GB",
+      "helperText": "Media, files, and documents stored overall."
+    },
+    {
+      "id": "api",
+      "label": "API Usage",
+      "value": 72000,
+      "limit": 100000,
+      "unit": "calls",
+      "helperText": "Monthly API requests consumed by tenants."
+    }
+  ]
+}
